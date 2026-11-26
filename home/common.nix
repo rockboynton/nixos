@@ -423,13 +423,13 @@ in
       # placeholders for Neohelix previews (PR #5531), retaining compressed media.
       package = pkgs.zellij.override {
         zellij-unwrapped = pkgs.zellij-unwrapped.overrideAttrs (old: {
-          version = "0.46.0";
+          version = "0.47.0";
           src = inputs.zellij-src;
           # The updated fork uses aws-lc-sys, which nixpkgs links to the system library.
           buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.aws-lc ];
           cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
             src = inputs.zellij-src;
-            hash = "sha256-JRtVC5vViqMukM4O/Oq1IBFYO6+yU1SNGL7xqWWqiRQ=";
+            hash = "sha256-TuGf6qvggTCSg35kzBhWJFaIq1o+5J4mCDeTs2aNOVI=";
           };
         });
       };

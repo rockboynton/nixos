@@ -4,7 +4,7 @@
 
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP=niri"
 spawn-at-startup "google-chrome-stable"
-spawn-at-startup "ghostty"
+spawn-at-startup "zellij-terminal"
 spawn-at-startup "noctalia"
 
 debug {
@@ -138,7 +138,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    match app-id=r#"^dev\.zellij\.Zellij$"#
     open-fullscreen false
     open-maximized true
 }
@@ -147,7 +147,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Common apps
-    Mod+Grave hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
+    Mod+Grave hotkey-overlay-title="Open Zellij Terminal" { spawn "zellij-terminal"; }
     Mod+space hotkey-overlay-title="Run an Application: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+B hotkey-overlay-title="Open Browser: chrome" { spawn "google-chrome-stable"; }
     Mod+Backslash hotkey-overlay-title="Open 1Password Quick Access" { spawn "1password" "--quick-access"; }
@@ -176,7 +176,7 @@ binds {
     Mod+Shift+E repeat=false { spawn-sh "noctalia msg panel-toggle launcher /emo"; }
     Mod+Shift+P repeat=false { spawn-sh "noctalia msg panel-toggle launcher /win"; }
     // Helix anywhere
-    Mod+Shift+I repeat=false { spawn-sh "ghostty -e sh -c 'hx /tmp/hxedit' && wl-copy -n < /tmp/hxedit && wtype -M ctrl v -m ctrl && rm -f /tmp/hxedit"; }
+    Mod+Shift+I repeat=false { spawn-sh "zellij-terminal -e sh -c 'hx /tmp/hxedit' && wl-copy -n < /tmp/hxedit && wtype -M ctrl v -m ctrl && rm -f /tmp/hxedit"; }
 
     // Make custom keyboard rotary encoders work
     // Tab scrolling (right encoder)
@@ -185,22 +185,15 @@ binds {
     // Tab scrolling (mouse thumb wheel) - https://github.com/YaLTeR/niri/issues/1584
     WheelScrollLeft cooldown-ms=100 { spawn-sh "wtype -M ctrl -M shift -k tab -m ctrl -m shift"; }
     WheelScrollRight cooldown-ms=100 { spawn-sh "wtype -M ctrl -k tab -m ctrl"; }
-    // Workspace scrolling (left encoder)
-    Ctrl+Right     { focus-window-or-workspace-down; }
-    Ctrl+Left     { focus-window-or-workspace-up; }
-    Mod+Ctrl+Right { focus-column-or-monitor-right; }
-    Mod+Ctrl+Left { focus-column-or-monitor-left; }
+    // keyd maps physical Ctrl+Left/Right (including the left encoder) to F19/F24.
+    F19     { focus-workspace-up; }
+    F24     { focus-workspace-down; }
+    Mod+F19 { focus-column-or-monitor-left; }
+    Mod+F24 { focus-column-or-monitor-right; }
     // Overview (left encoder button)
     Ctrl+Up { toggle-overview; }
 
     Ctrl+Alt+M { toggle-overview; }
-
-    // Switch alt (works with mac) with ctrl (works on linux)
-    Alt+Right { spawn-sh "wtype -M ctrl -k right -m ctrl"; }
-    Alt+Left { spawn-sh "wtype -M ctrl -k left -m ctrl"; }
-    Shift+Alt+Right { spawn-sh "wtype -M ctrl -M shift -k right -m shift -m ctrl"; }
-    Shift+Alt+Left { spawn-sh "wtype -M ctrl -M shift -k left -m shift -m ctrl"; }
-    Alt+backspace { spawn-sh "wtype -M ctrl -k backspace -m ctrl"; }
 
     // Old habits (from Mac) die hard
     Mod+C { spawn-sh "wtype -M ctrl c -m ctrl"; }

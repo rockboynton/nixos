@@ -7,7 +7,7 @@ let
     src = inputs.niri-src;
     cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
       src = inputs.niri-src;
-      hash = "sha256-J8U0ebNguESGVOZF5qIKG53+zmc65b7UP3djq/ZjL48=";
+      hash = "sha256-US27OLlBOyZcAK0SGH3VkFFp5BKjOui4RJHTrLBu9Us=";
     };
     env = old.env // {
       NIRI_BUILD_COMMIT = inputs.niri-src.rev;
@@ -44,10 +44,6 @@ in
     "nvidia_uvm"
     "nvidia_drm"
   ];
-
-  boot.extraModprobeConfig = ''
-    options nvidia NVreg_PreserveVideoMemoryAllocations=1
-  '';
 
   services.udev.extraRules = ''
     KERNEL=="i2c-[0-9]*", MODE="0666"
@@ -104,6 +100,28 @@ in
 
   services.udisks2.enable = true;
 
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      # Let libinput apply the MX Master 3's horizontal scroll quirk directly.
+      ids = [ "*" "-046d:4082" ];
+      settings = rec {
+        # The US layout exposes both of these function keys directly to Niri.
+        control = {
+          left = "f19";
+          right = "f24";
+        };
+        alt = {
+          left = "C-left";
+          right = "C-right";
+          backspace = "C-backspace";
+        };
+        # Right Alt is also Alt in the host's US keymap.
+        altgr = alt;
+      };
+    };
+  };
+
   xdg.portal = {
     enable = true;
     wlr.enable = true;
@@ -127,7 +145,7 @@ in
   };
   hardware.nvidia = {
     open = false;
-    powerManagement.enable = true;
+    powerManagement.enable = false;
     modesetting.enable = true;
     nvidiaSettings = true;
     nvidiaPersistenced = true;
