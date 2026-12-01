@@ -215,6 +215,7 @@ terminal {
     font_size 16
     opacity 0.9
     startup_mode "fullscreen"
+    macos_option_as_alt "both"
 
     theme {
         background "#282828"
