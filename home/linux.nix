@@ -4,6 +4,16 @@ let
   nixosConfigDir = "${config.home.homeDirectory}/sources/nixos";
   localPackages = import ../pkgs { inherit pkgs; };
   mkOutOfStoreSymlink = config.lib.file.mkOutOfStoreSymlink;
+  setDesktopIdle = pkgs.writeShellScript "set-desktop-idle" ''
+    exec ${pkgs.systemd}/bin/busctl --system call org.freedesktop.login1 \
+      /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetIdleHint b "$1"
+  '';
+  suspendWhenIdle = pkgs.writeShellScript "suspend-when-idle" ''
+    state=$(${pkgs.systemd}/bin/systemctl show nixos-upgrade.service --property=ActiveState --value) || exit 1
+    case "$state" in
+      inactive|failed) exec ${pkgs.systemd}/bin/systemctl suspend ;;
+    esac
+  '';
 in
 {
   imports = [
@@ -22,13 +32,18 @@ in
       };
 
       Service = {
+        ExecStartPre = "-${setDesktopIdle} false";
+        ExecStopPost = "-${setDesktopIdle} false";
         ExecStart = lib.concatStringsSep " " [
           "${lib.getExe pkgs.swayidle} -d"
           "timeout 240 'notify-send --app-name \"Idle Warning\" \"System will lock soon due to inactivity.\"'"
           "timeout 300 'noctalia msg session lock'"
+          # Keep the idle hint across a timer wake until the desktop sees activity.
+          "timeout 300 '${setDesktopIdle} true'"
+          "resume '${setDesktopIdle} false'"
           "timeout 600 'niri msg action power-off-monitors'"
           "resume 'niri msg action power-on-monitors'"
-          "timeout 900 'systemctl suspend'"
+          "timeout 900 '${suspendWhenIdle}'"
           "before-sleep 'noctalia msg session lock'"
         ];
         Restart = "on-failure";

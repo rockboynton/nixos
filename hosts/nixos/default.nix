@@ -145,7 +145,9 @@ in
   };
   hardware.nvidia = {
     open = false;
-    powerManagement.enable = false;
+    # Preserve VRAM across suspend. The GTX 1070 logged Xid 13 and left the
+    # displays blank on resume with this disabled.
+    powerManagement.enable = true;
     modesetting.enable = true;
     nvidiaSettings = true;
     nvidiaPersistenced = true;
@@ -230,10 +232,17 @@ in
   };
   systemd.services.suspend-after-nixos-upgrade = {
     description = "Suspend after a NixOS upgrade attempt";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.systemd}/bin/systemctl suspend";
-    };
+    serviceConfig.Type = "oneshot";
+    script = ''
+      # swayidle publishes the desktop's idle state to logind.
+      if session=$(${pkgs.systemd}/bin/loginctl show-seat seat0 --property=ActiveSession --value) \
+        && [ -n "$session" ] \
+        && idle=$(${pkgs.systemd}/bin/loginctl show-session "$session" --property=IdleHint --value) \
+        && [ "$idle" = yes ]; then
+        exec ${pkgs.systemd}/bin/systemctl suspend
+      fi
+      echo "Skipping post-upgrade suspend because the active desktop is not idle or its idle state is unknown."
+    '';
   };
 
   # Update the lockfile and local Cargo hashes as the repository owner.
