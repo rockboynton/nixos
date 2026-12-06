@@ -1,0 +1,3 @@
+[editor]
+# Zellij reports only disambiguation, so Neohelix's auto mode turns it off.
+kitty-keyboard-protocol = "enabled"

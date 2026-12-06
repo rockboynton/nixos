@@ -3,11 +3,60 @@
 let
   flakePath = "/home/rockboynton/sources/nixos";
 
+  nvidiaSleepSession = pkgs.writeShellApplication {
+    name = "nvidia-sleep-session";
+    runtimeInputs = [ pkgs.coreutils pkgs.systemd ];
+    text = ''
+      saved_session=/run/nvidia-sleep-desktop-session
+
+      case "$1" in
+        save)
+          rm -f "$saved_session"
+          session=$(loginctl show-seat seat0 --property=ActiveSession --value)
+          if [[ -z "$session" || "$(loginctl show-session "$session" --property=Type --value)" != wayland ]]; then
+            echo "NVIDIA suspend: no active Wayland session on seat0."
+            exit 0
+          fi
+          vt=$(loginctl show-session "$session" --property=VTNr --value)
+          [[ "$vt" =~ ^[1-9][0-9]*$ ]] || exit 0
+          printf '%s %s\n' "$session" "$vt" > "$saved_session"
+          echo "NVIDIA suspend: saved session $session on tty$vt, foreground $(cat /sys/class/tty/tty0/active)."
+          ;;
+        restore)
+          if [[ ! -f "$saved_session" ]]; then
+            echo "NVIDIA resume: no desktop session was saved before sleep."
+            exit 0
+          fi
+          read -r session vt < "$saved_session"
+          rm -f "$saved_session"
+          foreground=$(cat /sys/class/tty/tty0/active)
+          active_session=$(loginctl show-seat seat0 --property=ActiveSession --value)
+          echo "NVIDIA resume: expected session $session on tty$vt, found session ''${active_session:-none} on $foreground."
+          if [[ "$active_session" == "$session" && "$foreground" == "tty$vt" ]]; then
+            exit 0
+          fi
+          if [[ "$(loginctl show-session "$session" --property=VTNr --value)" != "$vt" ]]; then
+            echo "NVIDIA resume: saved session $session no longer owns tty$vt."
+            exit 0
+          fi
+          echo "NVIDIA resume: requesting reactivation of session $session."
+          if timeout 5s loginctl activate "$session"; then
+            sleep 1
+          else
+            echo "NVIDIA resume: logind reactivation failed or timed out."
+          fi
+          active_session=$(loginctl show-seat seat0 --property=ActiveSession --value)
+          echo "NVIDIA resume: after reactivation, session ''${active_session:-none} on $(cat /sys/class/tty/tty0/active)."
+          ;;
+      esac
+    '';
+  };
+
   niriPackage = pkgs.niri.overrideAttrs (old: {
     src = inputs.niri-src;
     cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
       src = inputs.niri-src;
-      hash = "sha256-US27OLlBOyZcAK0SGH3VkFFp5BKjOui4RJHTrLBu9Us=";
+      hash = "sha256-tf7VucM7daPMynNs/mRcAAQr2Cx55NOkOUcvtLwmq1w=";
     };
     env = old.env // {
       NIRI_BUILD_COMMIT = inputs.niri-src.rev;
@@ -152,6 +201,16 @@ in
     nvidiaSettings = true;
     nvidiaPersistenced = true;
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+  };
+  # Check the terminal handoff around NVIDIA's VRAM save and restore services.
+  systemd.services.nvidia-suspend = lib.mkIf config.hardware.nvidia.powerManagement.enable {
+    serviceConfig.ExecStartPre = [ "-${lib.getExe nvidiaSleepSession} save" ];
+  };
+  systemd.services.nvidia-hibernate = lib.mkIf config.hardware.nvidia.powerManagement.enable {
+    serviceConfig.ExecStartPre = [ "-${lib.getExe nvidiaSleepSession} save" ];
+  };
+  systemd.services.nvidia-resume = lib.mkIf config.hardware.nvidia.powerManagement.enable {
+    serviceConfig.ExecStartPost = [ "-${lib.getExe nvidiaSleepSession} restore" ];
   };
   security = {
     polkit.enable = true;

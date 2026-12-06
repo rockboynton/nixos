@@ -113,6 +113,7 @@
     "A-right" (list "move_next_word_end" "move_char_right")
     "C-left" "move_prev_word_start"
     "C-right" (list "move_next_word_end" "move_char_right")
+    "C-backspace" "delete_word_backward"
     "A-p" "command_palette"))
 
 (define selection-bindings
