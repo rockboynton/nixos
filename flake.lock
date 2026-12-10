@@ -403,11 +403,11 @@
     "zellij-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796857688,
-        "narHash": "sha256-swVvysLoObLYqY9shBg1JPjmZQ8R2yyETXo0p+pqVjQ=",
+        "lastModified": 1796862015,
+        "narHash": "sha256-+GpUrjcEjUAN5du2SQ/qt8vULmvIUN9ZkLcgI8Xpq+A=",
         "owner": "rockboynton",
         "repo": "zellij",
-        "rev": "9c678a38514524fb1422052ed00dc75485fc5c64",
+        "rev": "f0fbaf410a2b63d254bc84f35d5366d48405e77f",
         "type": "github"
       },
       "original": {
