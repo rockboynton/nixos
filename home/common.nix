@@ -429,7 +429,7 @@ in
           buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.aws-lc ];
           cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
             src = inputs.zellij-src;
-            hash = "sha256-TuGf6qvggTCSg35kzBhWJFaIq1o+5J4mCDeTs2aNOVI=";
+            hash = "sha256-Lmz6N65KqMj8WxNLlMALplsyDj3xcdCYHe0Od64yFQI=";
           };
         });
       };
