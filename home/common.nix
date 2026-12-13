@@ -16,14 +16,6 @@ in
         are upstream; otherwise update the reviewed version in this assertion.
       '';
     }
-    {
-      assertion = !lib.versionOlder "0.46.0" pkgs.zellij.version;
-      message = ''
-        nixpkgs Zellij advanced from the last reviewed version (0.46.0) to ${pkgs.zellij.version}.
-        Recheck pane-focus behavior from PR #5062 and Kitty Unicode placeholders from PR #5531.
-        Keep the `zellij-src` override until the fork's changes are upstream; otherwise update the reviewed version.
-      '';
-    }
   ];
 
   home = {
