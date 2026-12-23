@@ -128,11 +128,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797538770,
-        "narHash": "sha256-3twD3aCpdtGFGXXLWiUs0dSqquzTSbYu/8Wfvs5B7lI=",
+        "lastModified": 1798058252,
+        "narHash": "sha256-Z4Xcxau08vuaWN1+sm3291cIh1btueGSxZZu0rSPxBU=",
         "owner": "rockboynton",
         "repo": "livepdf",
-        "rev": "48bcc77cd34fbe13ee1b270286af9e57d483b899",
+        "rev": "8698febcdd2bc87500d5f0b5285f8c945de450ca",
         "type": "github"
       },
       "original": {
