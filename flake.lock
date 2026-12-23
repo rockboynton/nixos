@@ -121,6 +121,26 @@
         "type": "github"
       }
     },
+    "livepdf": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797538770,
+        "narHash": "sha256-3twD3aCpdtGFGXXLWiUs0dSqquzTSbYu/8Wfvs5B7lI=",
+        "owner": "rockboynton",
+        "repo": "livepdf",
+        "rev": "48bcc77cd34fbe13ee1b270286af9e57d483b899",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rockboynton",
+        "repo": "livepdf",
+        "type": "github"
+      }
+    },
     "modeling-app": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -263,6 +283,7 @@
         "helix": "helix",
         "home-manager": "home-manager",
         "jujutsu": "jujutsu",
+        "livepdf": "livepdf",
         "modeling-app": "modeling-app",
         "niri-src": "niri-src",
         "nix-darwin": "nix-darwin",

@@ -11,6 +11,10 @@
       url = "github:rockboynton/helix?ref=neohelix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    livepdf = {
+      url = "github:rockboynton/livepdf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     modeling-app.url = "github:rockboynton/modeling-app";
     zoo-cli.url = "github:rockboynton/cli";
     home-manager = {

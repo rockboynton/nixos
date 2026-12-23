@@ -76,6 +76,7 @@ in
         jq
         jjui
         lazygit
+        inputs.livepdf.packages.${system}.default
         lsd
         mergiraf
         nix-prefetch-git
